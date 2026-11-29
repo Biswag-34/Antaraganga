@@ -10,8 +10,10 @@ export type Programme = {
   need: string;
   scope: string[];
   budget: number | null;
+  budgetConfirmed?: boolean;
   category: string;
   disclosure?: string;
+  proposalLabel?: string;
   urgent?: boolean;
   fundingStatus: 'unconfirmed';
   statusUpdatedAt: string | null;
@@ -112,55 +114,55 @@ const details: Record<
   },
   wound: {
     heading: 'A clearer pathway for wound care.',
-    need: 'People with complex wounds need assessment, appropriate care and consistent follow-up.',
+    need: 'The proposed centre brings together care for diabetic foot ulcers, chronic wounds and neuropathy in rural Kolar.',
     scope: [
-      'Proposed wound and diabetic foot assessment',
-      'Treatment and dressing resources',
-      'Clinical training and follow-up pathways',
+      'Minor operation theatre and podiatry equipment',
+      'Vacuum-assisted wound therapy and advanced dressings',
+      'External offloading and therapeutic footwear',
     ],
-    budget: null,
+    budget: 2000000,
+    budgetConfirmed: true,
     category: 'Critical care',
-    disclosure:
-      'The source does not allocate a dedicated budget to this proposed service. Scope and cost require confirmation.',
   },
   ct: {
     heading: 'Strengthen access to diagnostic imaging.',
     need: 'Locally accessible imaging can support assessment and clinical decision-making.',
     scope: [
-      'Proposed 64-slice CT scanner',
+      'Proposed 32-slice CT scanner',
       'Technical planning and procurement specifications',
       'Commissioning, training and service planning',
     ],
-    budget: 15000000,
+    budget: null,
     category: 'Diagnostics',
     disclosure:
-      'The summary allocates ₹1.50 crore; the detailed source gives a ₹1–1.5 crore range. This uses the upper planning allocation, not a supplier quotation.',
+      'The previous CT proposal used a ₹1.50 crore planning allocation for a different scanner configuration. Pricing for the proposed 32-slice scanner is pending confirmation.',
+    proposalLabel: 'Download previous CT proposal',
   },
   carm: {
-    heading: 'Support imaging where care happens.',
-    need: 'Intraoperative imaging can support appropriate procedures within a prepared clinical service.',
+    heading: 'Support image-guided surgery closer to home.',
+    need: 'Real-time imaging can support selected orthopaedic and trauma procedures, including fracture fixation.',
     scope: [
-      'C-Arm imaging system',
-      'Compatibility and technical assessment',
-      'Training, commissioning and maintenance planning',
+      'Mobile C-Arm fluoroscopy system and imaging display',
+      'Digital image storage and radiation protection planning',
+      'Delivery, commissioning and staff training',
     ],
-    budget: 1500000,
+    budget: 12500000,
+    budgetConfirmed: true,
     category: 'Diagnostics',
-    disclosure:
-      'This allocation is included within the operation theatre proposal. It must not be counted twice.',
   },
   xray: {
     heading: 'A clearer picture. Closer to home.',
-    need: 'Diagnostic imaging supports timely assessment and referral for rural families.',
+    need: 'Local digital radiography can support timely assessment for trauma, orthopaedic and chest conditions, as well as routine diagnosis.',
     scope: [
-      'Digital X-ray equipment',
-      'Technical and room-readiness planning',
-      'Installation, staff training and service support',
+      '500 mA digital X-ray machine and digital radiography detector',
+      'Radiology workstation for image review and reporting',
+      'Lead shielding, safety setup, installation and calibration',
     ],
-    budget: 1500000,
+    budget: 4500000,
+    budgetConfirmed: true,
     category: 'Diagnostics',
     disclosure:
-      'The summary lists ₹15 lakh; the detailed source gives a ₹12–15 lakh range. The upper figure is a planning allocation.',
+      'The ₹45 lakh standalone allocation covers the five listed components. Individual prices and any additional site works require confirmation through quotations.',
   },
   lab: {
     heading: 'Better access to essential diagnostics.',
@@ -175,16 +177,17 @@ const details: Record<
   },
   ot: {
     heading: 'Help build the foundations of surgical care.',
-    need: 'Surgical care requires a coordinated environment, trained teams and dependable equipment.',
+    need: 'An equipped operation theatre can help rural patients access essential general, orthopaedic and emergency surgery closer to home.',
     scope: [
-      'Operation theatre equipment and infrastructure',
-      'Anaesthesia and monitoring systems',
-      'Commissioning and staff readiness',
+      'Anaesthesia workstations, electric tables, surgical lights and patient monitors',
+      'Portable X-ray with a ₹15 lakh allocation, operating microscope and surgical instruments',
+      'Electrocautery, suction, laparoscopic sets, autoclave and ETO sterilisation',
     ],
     budget: 8680000,
+    budgetConfirmed: true,
     category: 'Critical care',
     disclosure:
-      'The operation theatre allocation includes the C-Arm component. Programme totals overlap and must not be added together.',
+      'The ₹86.80 lakh budget covers core equipment. The budget table lists a ₹15 lakh portable X-ray, while parts of the proposal describe C-Arm imaging. Confirm the imaging specification before procurement. Building works and theatre infrastructure require separate estimates.',
   },
   icu: {
     heading: 'Support care when people need it most.',

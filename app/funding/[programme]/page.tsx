@@ -47,7 +47,9 @@ export default async function ProgrammePage({
           </p>
           <h1>{p.heading}</h1>
           <p>
-            {`Support the proposed ${p.title.toLowerCase()} programme with any amount you choose. The scope and costs are planning estimates. Contact the hospital to confirm service availability.`}
+            {`Support the proposed ${p.title.toLowerCase()} programme with any amount you choose. `}
+            {!p.budgetConfirmed && 'The scope and costs are planning estimates. '}
+            Contact the hospital to confirm service availability.
           </p>
           <div className="actions">
             <DonateButton id={p.id} title={p.title} />
@@ -55,7 +57,7 @@ export default async function ProgrammePage({
               Partner with this programme
             </Button>
             <Button tone="text" href={`/media/support/${p.source_document}`} download>
-              Download proposal
+              {p.proposalLabel ?? 'Download proposal'}
             </Button>
           </div>
         </div>
@@ -67,7 +69,7 @@ export default async function ProgrammePage({
         <a href="#accountability">Accountability</a>
         <a className="section-download" href={`/media/support/${p.source_document}`} download>
           <Icon name="file-text" />
-          Download proposal
+          {p.proposalLabel ?? 'Download proposal'}
         </a>
       </nav>
       <aside className="programme-donate-bar" aria-label="Support this programme">
@@ -121,9 +123,9 @@ export default async function ProgrammePage({
           <SectionTitle>A defined capital scope.</SectionTitle>
           <p>This programme sets out a proposed scope for equipment and infrastructure.</p>
           <div className="budget-box">
-            <span>Estimated funding goal</span>
+            <span>{p.budgetConfirmed ? 'Funding goal' : 'Estimated funding goal'}</span>
             <strong>{p.budget ? money(p.budget) : 'To be confirmed'}</strong>
-            <small>Planning estimate · current funding status unconfirmed</small>
+            {!p.budgetConfirmed && <small>Planning estimate · current funding status unconfirmed</small>}
           </div>
         </div>
         <div>
@@ -153,12 +155,12 @@ export default async function ProgrammePage({
             </div>
           )}
           <p className="small-print">
-            Planning estimate. Staffing, consumables, maintenance and recurring costs require an
-            operating plan. Some programme allocations overlap; do not add programme totals
-            together.
+            {!p.budgetConfirmed && 'Planning estimate. '}
+            Staffing, consumables, maintenance and recurring costs require an operating plan. Some
+            programme allocations overlap; do not add programme totals together.
           </p>
           <Button tone="text" href={`/media/support/${p.source_document}`} download>
-            Download itemised proposal (DOCX)
+            {p.proposalLabel ?? 'Download itemised proposal'} (DOCX)
           </Button>
         </div>
       </section>

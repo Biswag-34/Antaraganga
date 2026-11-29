@@ -31,7 +31,7 @@ export function FundingCard({
         <div className="fund-card-budget">
           <Icon name="layers" />
           <div>
-            <span>Estimated funding goal</span>
+            <span>{programme.budgetConfirmed ? 'Funding goal' : 'Estimated funding goal'}</span>
             <strong>
               {programme.budget === null ? 'To be confirmed' : money(programme.budget)}
             </strong>
@@ -50,7 +50,12 @@ export function FundingCard({
             download
           >
             <Icon name="download" />
-            Download proposal <span className="visually-hidden">for {programme.title}</span> (DOCX)
+            {programme.proposalLabel ?? (
+              <>
+                Download proposal <span className="visually-hidden">for {programme.title}</span>
+              </>
+            )}{' '}
+            (DOCX)
           </a>
         )}
       </div>
