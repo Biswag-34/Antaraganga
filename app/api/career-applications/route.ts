@@ -2,6 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { link, mkdir, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { careerRoles, maxCvBytes } from '@/content/careers';
+import { sendWebsiteSubmission } from '@/lib/website-sheets';
+
+export const maxDuration = 30;
 
 const maxRequestBytes = maxCvBytes + 32 * 1024;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -97,26 +100,13 @@ export async function POST(request: Request) {
   const preview = process.env.NODE_ENV === 'development';
 
   try {
+    const cvBase64 = Buffer.from(await cv.arrayBuffer()).toString('base64');
     if (preview) {
-      const cvBase64 = Buffer.from(await cv.arrayBuffer()).toString('base64');
       await savePreview(id, JSON.stringify({ ...details, cvBase64 }));
-    } else {
-      const destination = process.env.CAREER_APPLICATION_WEBHOOK_URL;
-      const token = process.env.CAREER_APPLICATION_WEBHOOK_TOKEN;
-      if (!destination || new URL(destination).protocol !== 'https:' || !token) {
-        return errorResponse(unavailable, 503);
-      }
-      const body = new FormData();
-      for (const [key, value] of Object.entries(details)) body.set(key, value);
-      body.set('cv', new Blob([cv], { type: 'application/pdf' }), 'cv.pdf');
-      const response = await fetch(destination, {
-        method: 'POST',
-        headers: { Authorization: 'Bearer ' + token, 'Idempotency-Key': id },
-        body,
-        redirect: 'error',
-        signal: AbortSignal.timeout(10000),
-      });
-      if (!response.ok) return errorResponse(unavailable, 503);
+    } else if (
+      !(await sendWebsiteSubmission({ ...details, form: 'career', cvName: cv.name, cvBase64 }))
+    ) {
+      return errorResponse(unavailable, 503);
     }
     return Response.json({ preview }, { status: 201 });
   } catch {

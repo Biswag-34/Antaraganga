@@ -41,7 +41,7 @@ npm run check:seo
 - Desktop and mobile compositions, supplied local fonts, responsive `<picture>` sources, SVG icons, cutouts and chapter edges.
 - Mobile navigation; commitment, service, journey, work and funding selectors; health-card flip/process; programme hotspots and accountability selector.
 - All 15 original programme DOCX downloads. PDFs were not supplied and are not simulated.
-- Programme-aware contact flow with required fields, native email validation, review/edit, and local draft download.
+- Programme-aware contact flow with review, draft download and Google Sheets submission.
 - Donation callback forms on funding cards and programme pages, with server-side validation and a confirmation after acceptance.
 - Careers with current openings and a CV application form, plus a hospital progress page and homepage preview.
 
@@ -49,14 +49,9 @@ npm run check:seo
 
 The owner approved production indexing on `https://www.antharagangaruralhospital.com`. The tracked release settings in `content/seo-release.mjs` enable 23 reviewed public routes only on a trusted production deployment. Vercel production and preview environments are detected separately. Other hosts require `DEPLOYMENT_ENVIRONMENT=production` at both build and runtime. Local development and previews remain non-indexable. This code change does not itself deploy the website or submit it to search engines.
 
-The general contact form prepares a local draft. The donation callback form uses a separate endpoint.
-In development it stores preview requests in the ignored `.cache/donation-requests/` directory. Use synthetic details for local testing.
+Contact enquiries, donation callbacks and career applications share one Apps Script web app. It records each form in its own tab and saves career CVs in a private Google Drive folder. Follow the [Google Sheets setup steps](docs/contact-google-sheets.md) to set `GOOGLE_SHEETS_WEB_APP_URL`.
 
-For live callbacks, configure `DONATION_REQUEST_WEBHOOK_URL` and `DONATION_REQUEST_WEBHOOK_TOKEN` at runtime. The HTTPS receiver gets a bearer-authenticated JSON POST with the request ID, programme ID and name, donor name and phone number, and submission timestamp. The receiver should honour `Idempotency-Key` and return a 2xx only after recording the request for follow-up. Set rate limits at the deployment edge and agree on access and retention with the hospital team before opening the form to the public.
-
-Career applications go through `/api/career-applications`. In development, sample submissions are saved as JSON in the ignored `.cache/career-applications/` directory, with the CV in the `cvBase64` field. Keep real applicant data out of the preview.
-
-For live applications, set `CAREER_APPLICATION_WEBHOOK_URL` and `CAREER_APPLICATION_WEBHOOK_TOKEN` at runtime. The HTTPS receiver gets a bearer-authenticated multipart POST with `id`, `name`, `email`, `phone`, `role`, `submittedAt` (ISO 8601), and `cv` (PDF up to 4 MB). The receiver should honour the `Idempotency-Key` header and return a 2xx after recording the application.
+In development, donation callbacks and career applications save sample submissions in the ignored `.cache/donation-requests/` and `.cache/career-applications/` directories. Use sample details and a test PDF in local development.
 
 Update `content/hospital-progress.ts` with the verified current phase, milestones, future projects and campus photo metadata. Place the corresponding photos in `public/media/`.
 

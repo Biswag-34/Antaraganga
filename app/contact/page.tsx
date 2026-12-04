@@ -7,9 +7,11 @@ export const metadata = pageMetadata('/contact');
 export default async function Contact({
   searchParams,
 }: {
-  searchParams: Promise<{ type?: string; interest?: string }>;
+  searchParams: Promise<{ type?: string | string[]; interest?: string | string[] }>;
 }) {
   const query = await searchParams;
+  const type = typeof query.type === 'string' && query.type ? query.type : 'partnership';
+  const interest = typeof query.interest === 'string' ? query.interest : '';
   return (
     <>
       <PageStructuredData path="/contact" />
@@ -42,14 +44,14 @@ export default async function Contact({
           </div>
           <p>
             Contact us directly by phone or email. Confirm service availability and visiting hours
-            before travelling. The form below prepares a draft; it does not send an online enquiry.
+            before travelling.
           </p>
         </address>
         <div className="container contact-grid">
           <ContactForm
-            key={(query.type || 'partnership') + (query.interest || '')}
-            initialType={query.type || 'partnership'}
-            initialInterest={query.interest || ''}
+            key={`${type}:${interest}`}
+            initialType={type}
+            initialInterest={interest}
           />
           <aside className="contact-context navy">
             <Media id="24-clinical-partnership-team" />
@@ -142,7 +144,7 @@ export default async function Contact({
             {
               question: 'Can I enquire about a programme?',
               answer:
-                'Call or email the hospital team and mention the programme you are interested in. The form can prepare a draft, but online delivery is not yet connected.',
+                'Select the programme in the enquiry form, or mention it when you call or email the hospital team.',
             },
             {
               question: 'How do I ask about visiting the hospital?',

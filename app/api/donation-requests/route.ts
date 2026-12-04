@@ -2,6 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, rename, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { getProgramme } from '@/content/programmes';
+import { sendWebsiteSubmission } from '@/lib/website-sheets';
+
+export const maxDuration = 30;
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -39,14 +42,14 @@ export async function POST(request: Request) {
   }
 
   const requestId = id.toLowerCase();
-  const body = JSON.stringify({
+  const details = {
     id: requestId,
     programme: selected.id,
     programmeName: selected.title,
     name: cleanName,
     phone: cleanPhone,
     submittedAt: new Date().toISOString(),
-  });
+  };
 
   try {
     if (process.env.NODE_ENV === 'development') {
@@ -54,7 +57,7 @@ export async function POST(request: Request) {
       await mkdir(directory, { recursive: true, mode: 0o700 });
       const temporary = join(directory, `${randomUUID()}.tmp`);
       try {
-        await writeFile(temporary, body, { flag: 'wx', mode: 0o600 });
+        await writeFile(temporary, JSON.stringify(details), { flag: 'wx', mode: 0o600 });
         await rename(temporary, join(directory, `${requestId}.json`));
       } finally {
         await unlink(temporary).catch(() => {});
@@ -62,23 +65,9 @@ export async function POST(request: Request) {
       return Response.json({ preview: true }, { status: 201 });
     }
 
-    const destination = process.env.DONATION_REQUEST_WEBHOOK_URL;
-    const token = process.env.DONATION_REQUEST_WEBHOOK_TOKEN;
-    if (!destination || new URL(destination).protocol !== 'https:' || !token) {
-      return new Response(null, { status: 503 });
+    if (await sendWebsiteSubmission({ ...details, form: 'donation' })) {
+      return Response.json({ preview: false }, { status: 201 });
     }
-    const result = await fetch(destination, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Idempotency-Key': requestId,
-        Authorization: `Bearer ${token}`,
-      },
-      body,
-      redirect: 'error',
-      signal: AbortSignal.timeout(8000),
-    });
-    if (result.ok) return Response.json({ preview: false }, { status: 201 });
   } catch {
     return new Response(null, { status: 503 });
   }

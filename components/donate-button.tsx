@@ -19,7 +19,7 @@ export function DonateButton({ id, title }: { id: string; title: string }) {
 
   function open() {
     setState('idle');
-    requestId.current = crypto.randomUUID();
+    requestId.current = '';
     dialog.current?.querySelector('form')?.reset();
     dialog.current?.showModal();
   }
@@ -30,6 +30,7 @@ export function DonateButton({ id, title }: { id: string; title: string }) {
     const form = new FormData(event.currentTarget);
     setState('sending');
     try {
+      requestId.current ||= crypto.randomUUID();
       const response = await fetch('/api/donation-requests', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -113,7 +114,14 @@ export function DonateButton({ id, title }: { id: string; title: string }) {
               Give any amount you choose. Share your details and our team will call you to discuss
               your contribution.
             </p>
-            <form className="donation-form" onSubmit={submit} aria-busy={sending}>
+            <form
+              className="donation-form"
+              onSubmit={submit}
+              onChange={() => {
+                requestId.current = '';
+              }}
+              aria-busy={sending}
+            >
               <label>
                 Your name
                 <input

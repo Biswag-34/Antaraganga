@@ -23,6 +23,8 @@ const types = [
     icon: 'community-first',
   },
 ];
+const sendError = 'Your enquiry could not be confirmed. Please try again or contact us by phone or email.';
+
 export default function ContactForm({
   initialType,
   initialInterest,
@@ -38,16 +40,22 @@ export default function ContactForm({
   );
   const [step, setStep] = useState(0);
   const [saved, setSaved] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState('');
   const [values, setValues] = useState({
     organisation: '',
     name: '',
     email: '',
-    interest: initialInterest || 'General enquiry',
+    interest: initialInterest.trim().slice(0, 250) || 'General enquiry',
     message: '',
   });
   const heading = useRef<HTMLHeadingElement>(null);
-  const update = (key: keyof typeof values, value: string) =>
+  const enquiryId = useRef<string | null>(null);
+  const update = (key: keyof typeof values, value: string) => {
+    enquiryId.current = null;
     setValues((v) => ({ ...v, [key]: value }));
+  };
   const interests = Array.from(
     new Set([
       values.interest,
@@ -62,7 +70,7 @@ export default function ContactForm({
     ])
   );
   function saveDraft() {
-    const text = `ANTHARAGANGE — ENQUIRY DRAFT\nNot sent. Delivery is not configured.\n\nEnquiry type: ${types[type].label}\nOrganisation: ${values.organisation}\nContact person: ${values.name}\nEmail: ${values.email}\nArea of interest: ${values.interest}\n\n${values.message}`;
+    const text = `ANTHARAGANGE — ENQUIRY DRAFT\n\nEnquiry type: ${types[type].label}\nOrganisation: ${type === 0 ? '' : values.organisation}\nContact person: ${values.name}\nEmail: ${values.email}\nArea of interest: ${values.interest}\n\n${values.message}`;
     const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = url;
@@ -71,6 +79,46 @@ export default function ContactForm({
     URL.revokeObjectURL(url);
     setSaved(true);
   }
+
+  async function sendEnquiry() {
+    if (sending) return;
+    setSending(true);
+    setError('');
+    try {
+      enquiryId.current ??= crypto.randomUUID();
+      const response = await fetch('/api/contact-enquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...values,
+          organisation: type === 0 ? '' : values.organisation,
+          id: enquiryId.current,
+          type: types[type].id,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok || result?.ok !== true) {
+        setError(response.status === 400 && typeof result?.message === 'string' ? result.message : sendError);
+        return;
+      }
+      setSent(true);
+      setSaved(false);
+      requestAnimationFrame(() => heading.current?.focus());
+    } catch {
+      setError(sendError);
+    } finally {
+      setSending(false);
+    }
+  }
+
+  function startAnotherEnquiry() {
+    enquiryId.current = null;
+    setValues((current) => ({ ...current, organisation: '', name: '', email: '', message: '' }));
+    setSent(false);
+    setStep(0);
+    requestAnimationFrame(() => heading.current?.focus());
+  }
+
   return (
     <>
       <div className="contact-type-rail container">
@@ -79,10 +127,14 @@ export default function ContactForm({
           icons={types.map((t) => t.icon)}
           descriptions={types.map((t) => t.copy)}
           selected={type}
+          disabled={sending}
           onChange={(i) => {
+            if (sent) startAnotherEnquiry();
+            if (i !== type) enquiryId.current = null;
             setType(i);
             setStep(0);
             setSaved(false);
+            setError('');
           }}
         />
       </div>
@@ -112,12 +164,16 @@ export default function ContactForm({
               : type === 1
                 ? 'Tell us about your organisation.'
                 : 'Let’s connect with your community.'
-            : 'Review your enquiry'}
+            : sent
+              ? 'Enquiry sent'
+              : 'Review your enquiry'}
         </h2>
         <p className="form-intro">
           {step === 0
             ? 'A little about you, and how we can help. Complete the details below to prepare your enquiry.'
-            : 'Take a moment to check your details before saving a copy.'}
+            : sent
+              ? 'The hospital team has received your enquiry.'
+              : 'Take a moment to check your details before sending.'}
         </p>
         {step === 0 ? (
           <form
@@ -127,6 +183,7 @@ export default function ContactForm({
               e.preventDefault();
               setStep(1);
               setSaved(false);
+              setError('');
               requestAnimationFrame(() => heading.current?.focus());
             }}
           >
@@ -216,9 +273,13 @@ export default function ContactForm({
               Review enquiry <span aria-hidden="true">→</span>
             </button>
             <p className="form-note" id="enquiry-preview">
-              Fields marked * are required. Review and save a draft; no enquiry is sent.
+              Fields marked * are required.
             </p>
           </form>
+        ) : sent ? (
+          <button className="button button--outline" type="button" onClick={startAnotherEnquiry}>
+            Send another enquiry
+          </button>
         ) : (
           <div className="form-review">
             <dl>
@@ -249,16 +310,11 @@ export default function ContactForm({
                 <dd className="review-message">{values.message}</dd>
               </div>
             </dl>
-            <div className="delivery-note">
-              <Icon name="file-text" />
-              <p>
-                Online delivery is not connected. You can save a copy of your enquiry as a text
-                file.
-              </p>
-            </div>
             <div className="actions">
               <button
                 className="button button--outline"
+                type="button"
+                disabled={sending}
                 onClick={() => {
                   setStep(0);
                   requestAnimationFrame(() => heading.current?.focus());
@@ -266,13 +322,17 @@ export default function ContactForm({
               >
                 Edit details
               </button>
-              <button className="button button--teal" onClick={saveDraft}>
+              <button className="button button--outline" type="button" onClick={saveDraft}>
                 Save enquiry draft <span>↓</span>
               </button>
+              <button className="button button--teal" type="button" disabled={sending} onClick={sendEnquiry}>
+                {sending ? 'Sending…' : 'Send enquiry'}
+              </button>
             </div>
+            {error && <p role="alert" className="delivery-note">{error}</p>}
             {saved && (
               <p role="status" className="draft-status">
-                Your draft has been prepared for download. Nothing has been sent to the hospital.
+                Your draft has been prepared for download.
               </p>
             )}
           </div>

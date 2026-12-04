@@ -20,9 +20,9 @@
 | Documents | Change proposals/institutional/reporting view | Selector; missing documents offer enquiry instead of fake downloads |
 | Programme scope | Select numbered hotspot or corresponding legend | Synchronized pressed states and caption; 44px image targets; caption sits below targets and does not intercept taps; mobile stacked legend |
 | Accountability | Switch proposed record/reporting category | Selector; enquiry for real records, no invented sample evidence |
-| Enquiry context | Programme CTA opens `/contact?type=partnership&interest=...` | Query values seed and remount the client form; any interest has a visible option |
-| Enquiry form | Required fields, email and minimum message validation → review → edit or save text draft; changing enquiry type returns to details for validation | Labels/autocomplete/native validity; heading focus on review/edit; no transmission or fake sent state |
+| Enquiry context | Programme CTA opens `/contact?type=partnership&interest=...` | Query values seed and remount the client form; a custom interest has a visible option |
+| Enquiry form | Enter and review the required details, then send to Google Sheets, edit the details or download a draft | Native validation; heading focus on review, edit and confirmation; an alert leaves the details available for retry if delivery fails |
 
-No personal data is stored in local storage. Form values exist in page memory, and an explicit download saves a draft to the visitor's device. Public delivery requires a chosen endpoint/provider, server validation, abuse prevention, approved privacy text and a real success/error response.
+Form values exist in page memory. Downloading a draft saves a copy to the visitor's device. A confirmed submission is recorded in the configured Google Sheet.
 
 All transitions and inferred animations are implementation choices rather than behavior proven by still screenshots. Reduced-motion is respected globally.

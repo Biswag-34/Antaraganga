@@ -14,6 +14,7 @@ export function Selector({
   icons,
   descriptions,
   className = '',
+  disabled = false,
 }: {
   labels: string[];
   selected: number;
@@ -21,6 +22,7 @@ export function Selector({
   icons?: string[];
   descriptions?: string[];
   className?: string;
+  disabled?: boolean;
 }) {
   return (
     <div className={`selector ${className}`} role="group" aria-label="Choose a category">
@@ -28,6 +30,7 @@ export function Selector({
         <button
           key={label}
           aria-pressed={selected === i}
+          disabled={disabled}
           className={selected === i ? 'selected' : ''}
           onClick={() => onChange(i)}
           onKeyDown={(e) => {

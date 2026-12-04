@@ -7,15 +7,15 @@ export default function Privacy() {
       <PageStructuredData path="/privacy" />
       <h1>Privacy</h1>
       <p>
-        The general enquiry form lets you review information and download a draft to your own
-        device.
+        When you submit a general enquiry, the hospital stores your contact details and message in
+        its Google Sheet so the team can respond. You can also download a draft to your own device.
       </p>
       <h2>Your information</h2>
       <p>
         The donation callback form collects your name, phone number and selected programme so the
-        hospital team can follow up about your contribution. Local preview requests are stored on
-        the preview server. Use sample details when testing. Please keep medical records and health
-        information out of both forms.
+        hospital team can follow up about your contribution. The live site records those details in
+        the hospital’s Google Sheet. Please keep medical records and health information out of both
+        forms.
       </p>
       <h2>Before public launch</h2>
       <p>
@@ -25,8 +25,8 @@ export default function Privacy() {
       <h2>Career applications</h2>
       <p>
         The careers form collects your name, email, phone number, position and CV for recruitment.
-        Local test applications are saved on the preview server. On the live site, submissions go to
-        the hospital’s configured recruitment service.
+        The live site records application details in the hospital’s Google Sheet and stores the CV
+        in a private Google Drive folder.
       </p>
     </article>
   );
