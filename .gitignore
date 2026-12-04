@@ -27,6 +27,21 @@ node_modules/
 !.env.example
 !.env.*.example
 !.env.template
+/.envrc
+
+# Local credentials and downloaded keys
+/.credentials/
+/.secrets/
+/.clasprc.json
+/application_default_credentials.json
+/client_secret*.json
+/credentials.json
+/service-account*.json
+/service_account*.json
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Original inputs and design references; runtime assets are in public/media/
 /Media/
@@ -50,6 +65,8 @@ node_modules/
 
 # Editor backups and operating-system metadata
 /.idea/
+/.vscode/
+/.codex/
 *.swp
 *.swo
 *.tmp
